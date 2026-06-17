@@ -5,25 +5,34 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const tintColor = '#FC8019'; // Signature Swiggy Orange Accent
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+    text: '#1E2022', // Dark Slate for high readability
+    background: '#FFFFFF', // Clean White canvas background
+    tint: tintColor,
+    icon: '#686B78', // Swiggy Gray for line-art icons
+    tabIconDefault: '#686B78',
+    tabIconSelected: tintColor,
+    primary: tintColor,
+    success: '#10B981', // Emerald Green for slots
+    card: '#FFFFFF', // Clean white card background
+    border: '#E9E9EB', // Very subtle light borders
+    muted: '#7E808C', // Muted secondary text
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    text: '#1E2022', // Dark Slate
+    background: '#FFFFFF', // Clean White canvas background
+    tint: tintColor,
+    icon: '#686B78',
+    tabIconDefault: '#686B78',
+    tabIconSelected: tintColor,
+    primary: tintColor,
+    success: '#10B981',
+    card: '#FFFFFF',
+    border: '#E9E9EB',
+    muted: '#7E808C',
   },
 };
 
