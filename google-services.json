@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "348710248423",
+    "project_id": "dine-hub-magic",
+    "storage_bucket": "dine-hub-magic.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:348710248423:android:abe7f99aa4b64f953a6742",
+        "android_client_info": {
+          "package_name": "com.dinehub.magicapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "348710248423-47rl1vafps23u1ui5fndidt5cou9at8u.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWEbgMG5HRYguYT7Ajx8JfycvvDxiNuFw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "348710248423-47rl1vafps23u1ui5fndidt5cou9at8u.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

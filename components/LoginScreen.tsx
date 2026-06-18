@@ -18,10 +18,15 @@ import {
 } from 'firebase/auth';
 import { auth as firebaseAuth, isFirebaseConfigured } from '@/lib/firebase';
 import * as WebBrowser from 'expo-web-browser';
-import * as Google from 'expo-auth-session/providers/google';
-import { makeRedirectUri } from 'expo-auth-session';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 WebBrowser.maybeCompleteAuthSession();
+
+if (Platform.OS !== 'web') {
+  GoogleSignin.configure({
+    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+  });
+}
 
 const { width, height } = Dimensions.get('window');
 
@@ -45,33 +50,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
   // References for OTP backspace / focus integration
   const otpInputRef = useRef<TextInput>(null);
 
-  // Google Auth Setup
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
-    clientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || 'your-google-web-client-id',
-    androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
-    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-    redirectUri: makeRedirectUri({
-      scheme: 'dinehubmagicmobile'
-    }),
-  });
-
-  // Handle Google Auth Response
-  useEffect(() => {
-    if (response?.type === 'success') {
-      const { id_token } = response.params;
-      if (id_token && firebaseAuth) {
-        const credential = GoogleAuthProvider.credential(id_token);
-        signInWithCredential(firebaseAuth, credential)
-          .then(() => onLogin())
-          .catch((error) => {
-            console.error('Firebase Google Auth failed:', error);
-            setErrorMessage('Google Sign-In verification failed. Please try again.');
-          });
-      }
-    } else if (response?.type === 'error') {
-      setErrorMessage(response.error?.message || 'Google Sign-In failed. Please try again.');
-    }
-  }, [response]);
+  // Native Google Auth is handled directly in handleGoogleSignIn
 
   // Animation values
   const fadeAnim = useRef(new Animated.Value(1)).current;
@@ -203,27 +182,36 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
 
   const handleGoogleSignIn = async () => {
     if (!process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID === 'your-google-web-client-id') {
-      console.warn("Google Web Client ID not configured. Using mock login.");
-      onLogin();
+      Alert.alert("Debug", "Google Web Client ID is missing. process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: " + process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID);
       return;
     }
 
-    if (isFirebaseConfigured && firebaseAuth) {
-      try {
-        setErrorMessage('');
-        if (Platform.OS === 'web') {
-          const provider = new GoogleAuthProvider();
-          await signInWithPopup(firebaseAuth, provider);
+    if (!isFirebaseConfigured || !firebaseAuth) {
+      Alert.alert("Debug", `Firebase not configured. isFirebaseConfigured: ${isFirebaseConfigured}, auth: ${!!firebaseAuth}`);
+      return;
+    }
+
+    try {
+      setErrorMessage('');
+      if (Platform.OS === 'web') {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(firebaseAuth, provider);
+        onLogin();
+      } else {
+        await GoogleSignin.hasPlayServices();
+        const userInfo = await GoogleSignin.signIn();
+        const idToken = userInfo?.data?.idToken;
+        if (idToken) {
+          const credential = GoogleAuthProvider.credential(idToken);
+          await signInWithCredential(firebaseAuth, credential);
           onLogin();
         } else {
-          await promptAsync();
+          throw new Error('No ID token present!');
         }
-      } catch (error: any) {
-        console.error('Google Sign-In failed:', error);
-        setErrorMessage('Could not complete Google Sign-In. Please try again.');
       }
-    } else {
-      onLogin();
+    } catch (error: any) {
+      console.error('Google Sign-In failed:', error);
+      setErrorMessage('Could not complete Google Sign-In. Please try again.');
     }
   };
 
